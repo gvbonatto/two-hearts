@@ -38,7 +38,9 @@ int main(int argc, char** argv) {
       frames++;
       break;
     case 'M': { const int h = (int)num(), m = (int)num(), i = (int)num(); const float t = num(), c[3] = {num(), num(), num()}, gain = num(); const Glow g = modeGlow(h, m, i, t, LED_X[i], LED_Y[i]);
-        if (fabsf(g.color.r - c[0]) > 1.5f || fabsf(g.color.g - c[1]) > 1.5f || fabsf(g.color.b - c[2]) > 1.5f || fabsf(g.gain - gain) > .01f) error(MODE_NAMES[h][m], t); break; }
+        const bool wrong = fabsf(g.color.r - c[0]) > 1.5f || fabsf(g.color.g - c[1]) > 1.5f || fabsf(g.color.b - c[2]) > 1.5f || fabsf(g.gain - gain) > .01f;
+        if (wrong) error(MODE_NAMES[h][m], t);
+        break; }
     case 'C': shake.contact(num()); break;
     case 'K': { const float t = num(); if (!shake.step(t)) error("shake missed", t); shakes++; break; }
     case 'Q': { const float t = num(); if (shake.step(t)) error("shake invented", t); break; }
