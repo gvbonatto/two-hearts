@@ -1,0 +1,26 @@
+name: firmware
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test/golden.js > golden.txt
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Ifirmware/two_hearts test/compare.cpp -o compare
+      - run: ./compare golden.txt
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        heart: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli config init --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "Adafruit NeoPixel"
+      - run: arduino-cli compile --warnings default --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DHEART=${{ matrix.heart }}" firmware/two_hearts
