@@ -1,5 +1,5 @@
 // Runs the reference model on a made-up walk (come closer, touch, pull away) and writes inputs + results for compare.cpp.
-const D = '../simulation/', { AJUSTE, Coracao, Canal } = require(D + 'logica.js'), { Fluido } = require(D + 'efeito.js'), { MODOS, Modos, pinta } = require(D + 'modos.js'), { Sacudida } = require(D + 'sacudida.js'), G = require(D + 'geometry.json');
+const D = '../simulation/', { AJUSTE, Coracao, Canal } = require(D + 'logica.js'), { Fluido } = require(D + 'efeito.js'), { MODOS, Modos, pinta } = require(D + 'modos.js'), { Sacudida } = require(D + 'sacudida.js'), G = require(D + 'geometry.js');
 let seed = 7; const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 const out = [], put = (...a) => out.push(a.map(v => typeof v === 'number' ? +v.toPrecision(10) : v === true ? 1 : v === false ? 0 : v).join(' '));
 for (const heart of [0, 1]) {

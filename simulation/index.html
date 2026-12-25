@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Hearts: simulation</title>
+<style>
+:root { color-scheme: dark; --pink: #ff3fae; --blue: #2c74ff; --ink: #ece7f1; --dim: #958da3; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; background: #060609; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+header, footer { padding: 20px clamp(16px, 4vw, 48px); }
+h1 { margin: 0; font: italic 400 clamp(26px, 4vw, 38px)/1.2 "Sitka Display", Georgia, serif; }
+header p { margin: 4px 0 0; color: var(--dim); max-width: 62ch; }
+canvas { width: 100%; height: 100%; min-height: 300px; display: block; touch-action: pan-y; cursor: grab; }
+footer { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; border-top: 1px solid #1b1a22; }
+label { display: flex; align-items: center; gap: 12px; flex: 1 1 300px; }
+input { flex: 1; accent-color: var(--pink); min-width: 120px; }
+output { font: 14px ui-monospace, Consolas, monospace; min-width: 21ch; }
+button { font: inherit; color: var(--ink); background: #14131a; border: 1px solid #34313f; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+button:hover { border-color: #6d667f; } button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header><h1>Two Hearts</h1><p>The same logic the firmware runs. Drag a heart, or use the slider, and watch them find each other.</p></header>
+<canvas id="c" aria-label="Two hearts with 24 lights each"></canvas>
+<footer>
+  <label for="d">Distance <input id="d" type="range" min="0" max="1" step="0.001" value="0.8"></label>
+  <output id="o"></output>
+  <button id="p">Shake pink</button><button id="b">Shake blue</button>
+</footer>
+<script src="geometry.js"></script><script src="logica.js"></script><script src="efeito.js"></script><script src="modos.js"></script>
+<script>
+const $ = id => document.getElementById(id), cv = $('c'), x = cv.getContext('2d'), slider = $('d'), G = GEOMETRY;
+const metres = () => .055 + 6 * slider.value ** 2.4;                       // slider position -> distance between the centres
+const hearts = [0, 1].map(i => ({ logic: new Coracao(-67), radio: new Canal(12), fluid: new Fluido(G.slotX, i ? -1 : 1), modes: new Modos(i ? MODOS.azul : MODOS.rosa, 0), next: 0, phase: i * 2, px: 0 }));
+let last = 0, time = 0;
+const path = pts => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
+function step(dt) {
+  time += dt;
+  hearts.forEach((h, i) => {
+    if (time >= h.next) { const r = h.radio.mede(time, metres()); if (r !== null) h.logic.pacote(time, r); h.next = time + h.logic.intervalo; }
+    h.logic.passo(time);
+    h.phase += dt * 2 * Math.PI / (h.logic.on || !i ? 3.2 : 4.1);
+    if (i && h.logic.on) { const e = hearts[0].phase - h.phase; h.phase += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 1.6); }
+    const breath = !h.logic.on && h.modes.i ? .8 : .5 - .5 * Math.cos(h.phase);
+    h.fluid.passo(dt, { luz: h.logic.luz, on: h.logic.on, colado: h.logic.colado, estica: h.logic.estica, vitrine: h.modes.vitrine(time) }, breath);
+  });
+}
+function draw() {
+  const q = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); }
+  x.setTransform(q, 0, 0, q, 0, 0); x.clearRect(0, 0, W, H);
+  const s = Math.min(W / 150, H / 78), gap = 31.5 * s + slider.value * Math.max(0, W / 2 - 64 * s);
+  hearts.forEach((h, i) => {
+    h.px = W / 2 + (i ? 1 : -1) * gap;
+    x.setTransform(q * s, 0, 0, -q * s, q * h.px, q * (H / 2 + 27 * s));
+    path(G.outline); x.fillStyle = '#0c0c10'; x.strokeStyle = '#25232d'; x.lineWidth = .5; x.shadowBlur = 0; x.fill(); x.stroke();
+    pinta(h.fluid, h.modes, hearts[1 - i].modes, time, G.led).forEach(([level, c], k) => {
+      const v = Math.min(1, level) ** .45, color = `rgb(${c.map(n => Math.round(n * v)).join()})`;
+      path(G.slots[k]); x.fillStyle = x.shadowColor = color; x.shadowBlur = 26 * v * s * q / 4; x.fill(); x.fill();
+    });
+  });
+  x.setTransform(1, 0, 0, 1, 0, 0); x.shadowBlur = 0;
+  const l = hearts[0].logic, m = metres();
+  $('o').value = `${m < 1 ? Math.round(m * 100) + ' cm' : m.toFixed(1) + ' m'} · ${l.colado ? 'together' : l.on ? 'connected' : l.ouve ? 'searching' : 'alone'}`;
+}
+function frame(ms) { let dt = Math.min(.1, (ms - last) / 1000 || 0); last = ms; while (dt > 0) { step(Math.min(dt, .02)); dt -= .02; } draw(); requestAnimationFrame(frame); }
+$('p').onclick = () => hearts[0].modes.proximo(time); $('b').onclick = () => hearts[1].modes.proximo(time);
+let grab = null;
+cv.onpointerdown = e => { grab = { x: e.clientX, v: +slider.value, k: e.offsetX < cv.clientWidth / 2 ? -1 : 1 }; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (grab) slider.value = grab.v + grab.k * (e.clientX - grab.x) / Math.max(120, cv.clientWidth / 2 - 64 * Math.min(cv.clientWidth / 150, cv.clientHeight / 78)); };
+cv.onpointerup = cv.onpointercancel = () => grab = null;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

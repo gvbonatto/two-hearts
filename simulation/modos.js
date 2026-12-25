@@ -5,19 +5,19 @@ const acaso = i => ((i * 2654435761) >>> 0) / 4294967296, onda = v => .5 + .5 * 
 const pisca = (i, t) => { const v = (t / (2.6 + 2.2 * acaso(i + 1)) + acaso(i + 77)) % 1; return v < .4 ? Math.sin(Math.PI * v / .4) ** 2 : 0; };   // each LED on its own slow clock
 const MODOS = {
   rosa: [
-    { nome: "Rosa", texto: "respira devagar", cores: ["#ff3fae"], respira: true, f: () => [[255, 63, 174], 1] },
-    { nome: "Cereja", texto: "bate como um coração", cores: ["#d4143c", "#ff5a96"], f: (i, t) => { const v = (t * 1.05) % 1, p = sino(v - .15, .07) + .7 * sino(v - .4, .08); return [L3([212, 20, 60], [255, 90, 150], p), .45 + 1.05 * p]; } },
-    { nome: "Pôr do sol", texto: "laranja, coral e magenta girando", cores: ["#ff7a2e", "#ff3f6e", "#e046c8"], f: (i, t) => { const k = 2 * onda(VOLTA * i - .7 * t); return [k < 1 ? L3([255, 122, 46], [255, 63, 110], k) : L3([255, 63, 110], [224, 70, 200], k - 1), .85 + .3 * onda(2 * VOLTA * i + .9 * t)]; } },
-    { nome: "Pétalas", texto: "pontinhos claros abrem e somem", cores: ["#ff3f96", "#ffc4dc"], f: (i, t) => { const p = pisca(i, t); return [L3([255, 63, 150], [255, 196, 220], p), .45 + 1.15 * p]; } },
-    { nome: "Algodão-doce", texto: "rosa e lilás trocam de lado", cores: ["#ff5fb8", "#f0a0ea"], f: (i, t, x) => { const k = onda(x * .09 + 1.1 * t); return [L3([255, 95, 184], [240, 160, 234], k), .8 + .35 * k]; } },
-    { nome: "Fita", texto: "um rastro corre pelo contorno", cores: ["#c8207e", "#ff6ad2"], f: (i, t) => { const r = Math.exp(-((((7 * t - i) % 24) + 24) % 24) / 4.5); return [L3([200, 32, 126], [255, 106, 210], 1.3 * r), .45 + 1.5 * r]; } }],
+    { nome: "Pink", texto: "breathes slowly", cores: ["#ff3fae"], respira: true, f: () => [[255, 63, 174], 1] },
+    { nome: "Cherry", texto: "beats like a heart", cores: ["#d4143c", "#ff5a96"], f: (i, t) => { const v = (t * 1.05) % 1, p = sino(v - .15, .07) + .7 * sino(v - .4, .08); return [L3([212, 20, 60], [255, 90, 150], p), .45 + 1.05 * p]; } },
+    { nome: "Sunset", texto: "orange, coral and magenta going round", cores: ["#ff7a2e", "#ff3f6e", "#e046c8"], f: (i, t) => { const k = 2 * onda(VOLTA * i - .7 * t); return [k < 1 ? L3([255, 122, 46], [255, 63, 110], k) : L3([255, 63, 110], [224, 70, 200], k - 1), .85 + .3 * onda(2 * VOLTA * i + .9 * t)]; } },
+    { nome: "Petals", texto: "small bright dots open and fade", cores: ["#ff3f96", "#ffc4dc"], f: (i, t) => { const p = pisca(i, t); return [L3([255, 63, 150], [255, 196, 220], p), .45 + 1.15 * p]; } },
+    { nome: "Cotton candy", texto: "pink and lilac trade places", cores: ["#ff5fb8", "#f0a0ea"], f: (i, t, x) => { const k = onda(x * .09 + 1.1 * t); return [L3([255, 95, 184], [240, 160, 234], k), .8 + .35 * k]; } },
+    { nome: "Ribbon", texto: "a trail runs along the outline", cores: ["#c8207e", "#ff6ad2"], f: (i, t) => { const r = Math.exp(-((((7 * t - i) % 24) + 24) % 24) / 4.5); return [L3([200, 32, 126], [255, 106, 210], 1.3 * r), .45 + 1.5 * r]; } }],
   azul: [
-    { nome: "Azul", texto: "respira devagar", cores: ["#2c74ff"], respira: true, f: () => [[44, 116, 255], 1] },
-    { nome: "Mar", texto: "ondas sobem pelo coração", cores: ["#1546ff", "#19c8e6"], f: (i, t, x, y) => { const k = onda(.17 * y - 1.9 * t); return [L3([21, 70, 255], [25, 200, 230], k), .55 + .75 * k]; } },
-    { nome: "Aurora", texto: "verde, azul e violeta deslizam", cores: ["#22e39a", "#2a7bff", "#8a4dff"], f: (i, t) => { const k = onda(VOLTA * i + .5 * t) + onda(2 * VOLTA * i - .8 * t); return [k < 1 ? L3([34, 227, 154], [42, 123, 255], k) : L3([42, 123, 255], [138, 77, 255], k - 1), .75 + .4 * onda(3 * VOLTA * i + t)]; } },
-    { nome: "Estrelas", texto: "céu escuro com pontos cintilando", cores: ["#1a2cff", "#cfe4ff"], f: (i, t) => { const p = pisca(i + 40, t); return [L3([26, 44, 255], [207, 228, 255], p), .35 + 1.3 * p]; } },
-    { nome: "Chuva", texto: "gotas descem pelos dois lados", cores: ["#0b4dff", "#5fc8ff"], f: (i, t, x, y) => { const g = 56 - 66 * ((t / 1.7 + (x < 0 ? .5 : 0)) % 1), a = y - g, p = a > 0 ? Math.exp(-a / 11) : Math.exp(a / 3); return [L3([11, 77, 255], [95, 200, 255], p), .35 + 1.25 * p]; } },
-    { nome: "Gelo", texto: "um reflexo branco-azulado atravessa", cores: ["#3c96ff", "#b4ecff"], f: (i, t, x, y) => { const p = sino((x + .6 * y - 8) - (110 * ((t / 3.2) % 1) - 55), 13); return [L3([60, 150, 255], [180, 236, 255], p), .6 + .95 * p]; } }]
+    { nome: "Blue", texto: "breathes slowly", cores: ["#2c74ff"], respira: true, f: () => [[44, 116, 255], 1] },
+    { nome: "Sea", texto: "waves climb the heart", cores: ["#1546ff", "#19c8e6"], f: (i, t, x, y) => { const k = onda(.17 * y - 1.9 * t); return [L3([21, 70, 255], [25, 200, 230], k), .55 + .75 * k]; } },
+    { nome: "Aurora", texto: "green, blue and violet slide", cores: ["#22e39a", "#2a7bff", "#8a4dff"], f: (i, t) => { const k = onda(VOLTA * i + .5 * t) + onda(2 * VOLTA * i - .8 * t); return [k < 1 ? L3([34, 227, 154], [42, 123, 255], k) : L3([42, 123, 255], [138, 77, 255], k - 1), .75 + .4 * onda(3 * VOLTA * i + t)]; } },
+    { nome: "Stars", texto: "dark sky with twinkling dots", cores: ["#1a2cff", "#cfe4ff"], f: (i, t) => { const p = pisca(i + 40, t); return [L3([26, 44, 255], [207, 228, 255], p), .35 + 1.3 * p]; } },
+    { nome: "Rain", texto: "drops fall down both sides", cores: ["#0b4dff", "#5fc8ff"], f: (i, t, x, y) => { const g = 56 - 66 * ((t / 1.7 + (x < 0 ? .5 : 0)) % 1), a = y - g, p = a > 0 ? Math.exp(-a / 11) : Math.exp(a / 3); return [L3([11, 77, 255], [95, 200, 255], p), .35 + 1.25 * p]; } },
+    { nome: "Ice", texto: "a bluish white glint crosses", cores: ["#3c96ff", "#b4ecff"], f: (i, t, x, y) => { const p = sino((x + .6 * y - 8) - (110 * ((t / 3.2) % 1) - 55), 13); return [L3([60, 150, 255], [180, 236, 255], p), .6 + .95 * p]; } }]
 };
 const CHACOALHA = { vitrine: 6, grava: 5 };  // the gesture itself is in sacudida.js; s of full show after a change; s before saving the mode to flash
 class Modos {

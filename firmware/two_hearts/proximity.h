@@ -23,8 +23,7 @@ struct Proximity {
     if (count == MEDIAN) { for (int i = 1; i < MEDIAN; i++) window[i - 1] = window[i]; count--; }
     window[count++] = rssi;
     float s[MEDIAN];
-    std::copy(window, window + count, s);
-    std::sort(s, s + count);
+    for (int i = 0; i < count; i++) { int j = i; for (; j > 0 && s[j - 1] > window[i]; j--) s[j] = s[j - 1]; s[j] = window[i]; }   // insertion sort
     const float median = s[count / 2];                       // throws single spikes away
     level = valid ? level + (median - level) * (1 - expf(-std::min(dt, 1.f) / SMOOTH_S)) : median;
     valid = true;
