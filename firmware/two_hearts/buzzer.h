@@ -5,8 +5,11 @@
 
 struct Chirp { float start, from, to, length; };   // s, Hz, Hz, s
 constexpr Chirp SOUND_ON[]      = {{0, 2600, 3100, .06}, {.09, 3100, 3700, .06}, {.18, 3700, 4200, .12}};
-constexpr Chirp SOUND_PINK[]    = {{0, 2600, 3300, .07}, {.24, 3900, 4100, .11}};
-constexpr Chirp SOUND_BLUE[]    = {{.11, 3100, 3900, .07}, {.24, 3300, 3500, .11}};
+#if HEART == 0
+constexpr Chirp SOUND_GLUE[]    = {{0, 2600, 3300, .07}, {.24, 3900, 4100, .11}};    // pink asks
+#else
+constexpr Chirp SOUND_GLUE[]    = {{.11, 3100, 3900, .07}, {.24, 3300, 3500, .11}};  // blue answers
+#endif
 constexpr Chirp SOUND_MODE[]    = {{0, 2900, 4000, .05}, {.075, 4000, 3500, .06}};
 constexpr Chirp SOUND_BATTERY[] = {{0, 3000, 2600, .08}};
 

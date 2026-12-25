@@ -4,6 +4,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_sleep.h>
 #include <esp_wifi.h>
 #include "config.h"
 #include "proximity.h"
@@ -48,7 +49,11 @@ void lightsOff() { strip.clear(); strip.show(); delay(1); digitalWrite(PIN_LED_D
 void sleepUntilShaken() {
   lightsOff();
   esp_wifi_stop();
+#if ESP_IDF_VERSION_MAJOR >= 6                    // renamed in ESP-IDF 6 (Arduino core 4)
+  esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown(1ULL << PIN_SHAKE, ESP_GPIO_WAKEUP_GPIO_LOW);
+#else
   esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_SHAKE, ESP_GPIO_WAKEUP_GPIO_LOW);
+#endif
   esp_deep_sleep_start();
 }
 
@@ -117,26 +122,20 @@ void loop() {
   const float dt = min(t - last, .05f);
   last = t;
 
-  // [film-start]
   // 1. Listen: signal strength tells distance
   Heard h;
   while (xQueueReceive(heard, &h, 0)) {
     proximity.packet(h.ms / 1000.f, h.rssi);
     you.choose(h.packet.mode, t);
     yourPhase = h.packet.phase;
-  // [film-cut]
     if (uint8_t(h.packet.flips - flips) < 128 && h.packet.flips != flips) setFlips(h.packet.flips);
     if (calibrateUntil) { calibrationSum += h.rssi; calibrationCount++; }
-  // [film-resume]
   }
   proximity.step(t);
 
-  // 2. Glued together: chirp, then mix colors
-  if (proximity.glued && !wasGlued && t - apartSince > 3) {
-    if (HEART) buzzer.play(SOUND_BLUE);
-    else       buzzer.play(SOUND_PINK);
-  }
-  // [film-end]
+  // 2. They touch: chirp (again only after 3 s apart)
+  const bool justGlued = proximity.glued && !wasGlued && t - apartSince > 3;
+  if (justGlued) buzzer.play(SOUND_GLUE);
   if (wasGlued && !proximity.glued) apartSince = t;
   wasGlued = proximity.glued;
 
@@ -151,12 +150,13 @@ void loop() {
 
   // 4. Breathe; once connected, blue follows the rhythm of pink
   phase += dt * TAU / (proximity.connected || !HEART ? 3.2f : 4.1f);
-  if (HEART && proximity.connected) phase += (remainderf(yourPhase - phase, TAU)) * min(1.f, dt * 1.6f);
+  if (HEART && proximity.connected) phase += remainderf(yourPhase - phase, TAU) * min(1.f, dt * 1.6f);
   phase = fmodf(phase + TAU, TAU);
+  const float breath = !proximity.connected && !me.breathes() ? .8f : .5f - .5f * cosf(phase);
 
-  // 5. Light
-  fluid.step(dt, {proximity.light, proximity.connected, proximity.glued, proximity.stretch(), me.showcase(t)},
-             !proximity.connected && !me.breathes() ? .8f : .5f - .5f * cosf(phase));
+  // 5. The light flows, the colors mix
+  const FluidInput input = {proximity.light, proximity.connected, proximity.glued, proximity.stretch(), me.showcase(t)};
+  fluid.step(dt, input, breath);
   const float cap = 255 * LED_CAP * (usb ? USB_DIM : 1);
   const bool warn = !usb && volts < BATTERY_LOW && fmodf(t, 8) < .25f;
   for (int i = 0; i < LEDS; i++) {
