@@ -101,6 +101,7 @@ The JavaScript there is the reference model; the firmware is a port of it. On ev
 
 ## Videos
 
+- [How it is made](https://youtube.com/shorts/exozf8gTTKQ), 44 seconds from bare board to first touch
 - [The love story](https://youtu.be/tAFISgAt5b8), a 3D short film
 - More on [@gbb_lab](https://www.youtube.com/@gbb_lab)
 
