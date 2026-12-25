@@ -7,7 +7,7 @@ One glows pink, the other blue. When they meet, their colors mix.
 
 ![Two black heart keychains touch and their pink and blue lights mix](docs/meeting.gif)
 
-[![firmware](../../actions/workflows/firmware.yml/badge.svg)](../../actions/workflows/firmware.yml)
+[![firmware](https://github.com/gvbonatto/two-hearts/actions/workflows/firmware.yml/badge.svg)](https://github.com/gvbonatto/two-hearts/actions/workflows/firmware.yml)
 &nbsp; ESP32-C3 &nbsp;·&nbsp; 24 RGB LEDs &nbsp;·&nbsp; ESP-NOW &nbsp;·&nbsp; one black PCB
 
 </div>
@@ -17,7 +17,7 @@ One glows pink, the other blue. When they meet, their colors mix.
 
 ## What it does
 
-| | |
+| When they are | You see |
 |---|---|
 | **Alone** | Each heart breathes in its own color. |
 | **Near** | The light grows and leans towards the other heart. Both breathe in the same rhythm. |
@@ -54,7 +54,7 @@ The radio does not tell direction. The firmware assumes that pink is on the left
 
 ## Hardware
 
-![The assembled black board seen from the component side](docs/board.jpg)
+<p align="center"><img src="docs/board.jpg" width="520" alt="The assembled black board seen from the component side"></p>
 
 | Part | Choice |
 |---|---|
